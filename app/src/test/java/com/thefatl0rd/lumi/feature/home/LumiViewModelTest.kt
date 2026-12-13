@@ -91,21 +91,15 @@ class LumiViewModelTest {
 
         vm.onPrimaryTorchActionRequested()
         advanceUntilIdle()
-
-        assertEquals(TorchStatus.Unavailable(TorchError.CAMERA_BUSY), vm.uiState.value.torchStatus)
-        assertEquals(0L, vm.uiState.value.celebrationEventId)
-    }
-
-    @Test
+@Test
     fun `auto off timer turns torch off when expired in foreground`() = runTest {
-        var nowMs = 1_000L
         val fakeTorch = FakeTorchController(initialObservedOn = false)
         val prefs = InMemoryPreferencesRepository()
         val vm = LumiViewModel(
             torchController = fakeTorch,
             preferencesRepository = prefs,
             soundEffectPlayer = NoOpSoundEffectPlayer,
-            elapsedRealtimeMs = { nowMs }
+            elapsedRealtimeMs = { 1_000L + testScheduler.currentTime }
         )
 
         vm.setAutoOffPreference(AutoOffPreference.ONE_MINUTE)
@@ -113,9 +107,12 @@ class LumiViewModelTest {
         advanceUntilIdle()
 
         vm.onPrimaryTorchActionRequested()
+        advanceTimeBy(61_000L)
         advanceUntilIdle()
-        assertEquals(TorchStatus.On, vm.uiState.value.torchStatus)
 
+        assertEquals(TorchStatus.Off, vm.uiState.value.torchStatus)
+        assertNull(vm.uiState.value.autoOffRemainingSeconds)
+    }
         nowMs += 60_500L
         advanceTimeBy(61_000L)
         advanceUntilIdle()

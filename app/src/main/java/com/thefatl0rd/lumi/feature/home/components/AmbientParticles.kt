@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import com.thefatl0rd.lumi.core.designsystem.LocalLumiColors
+import androidx.compose.ui.unit.dp
 import com.thefatl0rd.lumi.core.model.AnimationPreference
 import kotlin.math.PI
 import kotlin.math.cos

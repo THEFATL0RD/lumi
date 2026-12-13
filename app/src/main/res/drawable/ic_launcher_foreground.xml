@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Subtle lavender halo -->
+    <path
+        android:fillColor="#33BBA7F5"
+        android:pathData="M54,54m-30,0a30,30 0,1 1,60 0a30,30 0,1 1,-60 0" />
+    <!-- Bulb glass -->
+    <path
+        android:fillColor="#F5D58A"
+        android:pathData="M54,28C43.5,28 35,36.5 35,47C35,54.2 39.1,60.4 45,63.5L45,69C45,70.7 46.3,72 48,72L60,72C61.7,72 63,70.7 63,69L63,63.5C68.9,60.4 73,54.2 73,47C73,36.5 64.5,28 54,28Z" />
+    <!-- Bulb cap -->
+    <path
+        android:fillColor="#9BE7D0"
+        android:pathData="M47,74L61,74C61,76.8 58.2,79 54,79C49.8,79 47,76.8 47,74Z" />
+    <!-- Four-point star inside bulb -->
+    <path
+        android:fillColor="#171923"
+        android:pathData="M54,37L56.5,44.5L64,47L56.5,49.5L54,57L51.5,49.5L44,47L51.5,44.5Z" />
+    <!-- Small mint companion star -->
+    <path
+        android:fillColor="#9BE7D0"
+        android:pathData="M75,30L76.6,34.4L81,36L76.6,37.6L75,42L73.4,37.6L69,36L73.4,34.4Z" />
+</vector>

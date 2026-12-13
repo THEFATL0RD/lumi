@@ -15,6 +15,7 @@ import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
@@ -46,7 +47,11 @@ class LumiViewModelTest {
         val prefs = InMemoryPreferencesRepository()
         val vm = LumiViewModel(fakeTorch, prefs, NoOpSoundEffectPlayer)
 
-        vm.onForegrounded(hasPermission = true, permanentlyDenied = false, systemReducedMotion = false)
+        vm.onForegrounded(
+            hasPermission = true,
+            permanentlyDenied = false,
+            systemReducedMotion = false
+        )
         advanceUntilIdle()
 
         vm.onPrimaryTorchActionRequested()
@@ -64,7 +69,11 @@ class LumiViewModelTest {
         val prefs = InMemoryPreferencesRepository()
         val vm = LumiViewModel(fakeTorch, prefs, NoOpSoundEffectPlayer)
 
-        vm.onForegrounded(hasPermission = false, permanentlyDenied = false, systemReducedMotion = false)
+        vm.onForegrounded(
+            hasPermission = false,
+            permanentlyDenied = false,
+            systemReducedMotion = false
+        )
         advanceUntilIdle()
 
         vm.onPrimaryTorchActionRequested()
@@ -74,7 +83,10 @@ class LumiViewModelTest {
         vm.onPermissionResult(granted = false, permanentlyDenied = true)
         advanceUntilIdle()
 
-        assertEquals(TorchStatus.PermissionDenied(permanentlyDenied = true), vm.uiState.value.torchStatus)
+        assertEquals(
+            TorchStatus.PermissionDenied(permanentlyDenied = true),
+            vm.uiState.value.torchStatus
+        )
         assertEquals(0L, vm.uiState.value.celebrationEventId)
     }
 
@@ -86,12 +98,24 @@ class LumiViewModelTest {
         val prefs = InMemoryPreferencesRepository()
         val vm = LumiViewModel(fakeTorch, prefs, NoOpSoundEffectPlayer)
 
-        vm.onForegrounded(hasPermission = true, permanentlyDenied = false, systemReducedMotion = false)
+        vm.onForegrounded(
+            hasPermission = true,
+            permanentlyDenied = false,
+            systemReducedMotion = false
+        )
         advanceUntilIdle()
 
         vm.onPrimaryTorchActionRequested()
         advanceUntilIdle()
-@Test
+
+        assertEquals(
+            TorchStatus.Unavailable(TorchError.CAMERA_BUSY),
+            vm.uiState.value.torchStatus
+        )
+        assertEquals(0L, vm.uiState.value.celebrationEventId)
+    }
+
+    @Test
     fun `auto off timer turns torch off when expired in foreground`() = runTest {
         val fakeTorch = FakeTorchController(initialObservedOn = false)
         val prefs = InMemoryPreferencesRepository()
@@ -103,18 +127,24 @@ class LumiViewModelTest {
         )
 
         vm.setAutoOffPreference(AutoOffPreference.ONE_MINUTE)
-        vm.onForegrounded(hasPermission = true, permanentlyDenied = false, systemReducedMotion = false)
-        advanceUntilIdle()
+        runCurrent()
+
+        vm.onForegrounded(
+            hasPermission = true,
+            permanentlyDenied = false,
+            systemReducedMotion = false
+        )
+        runCurrent()
 
         vm.onPrimaryTorchActionRequested()
-        advanceTimeBy(61_000L)
-        advanceUntilIdle()
+        runCurrent()
 
-        assertEquals(TorchStatus.Off, vm.uiState.value.torchStatus)
-        assertNull(vm.uiState.value.autoOffRemainingSeconds)
-    }
-        advanceTimeBy(61_000L)
-        advanceUntilIdle()
+        // The fake controller must report hardware ON before the auto-off countdown begins.
+        assertEquals(TorchStatus.On, vm.uiState.value.torchStatus)
+
+        // The ViewModel's auto-off loop uses the same virtual clock as the test scheduler.
+        advanceTimeBy(60_001L)
+        runCurrent()
 
         assertEquals(TorchStatus.Off, vm.uiState.value.torchStatus)
         assertNull(vm.uiState.value.autoOffRemainingSeconds)
@@ -122,15 +152,24 @@ class LumiViewModelTest {
 
     @Test
     fun `system reduced motion overrides effective animation mode to MINIMAL`() = runTest {
-        val fakeTorch = FakeTorchController(initialCapability = TorchCapability(hasFlash = true))
+        val fakeTorch = FakeTorchController(
+            initialCapability = TorchCapability(hasFlash = true)
+        )
         val prefs = InMemoryPreferencesRepository()
         val vm = LumiViewModel(fakeTorch, prefs, NoOpSoundEffectPlayer)
 
         vm.setAnimationPreference(AnimationPreference.FULL)
-        vm.onForegrounded(hasPermission = true, permanentlyDenied = false, systemReducedMotion = true)
+        vm.onForegrounded(
+            hasPermission = true,
+            permanentlyDenied = false,
+            systemReducedMotion = true
+        )
         advanceUntilIdle()
 
-        assertEquals(AnimationPreference.MINIMAL, vm.uiState.value.effectiveAnimationMode)
+        assertEquals(
+            AnimationPreference.MINIMAL,
+            vm.uiState.value.effectiveAnimationMode
+        )
     }
 
     @Test
@@ -142,11 +181,13 @@ class LumiViewModelTest {
         vm.setTheme(ThemeSelection.WARM_CREAM)
         vm.setSoundEffectsEnabled(true)
         advanceUntilIdle()
+
         assertEquals(ThemeSelection.WARM_CREAM, vm.uiState.value.preferences.theme)
         assertEquals(true, vm.uiState.value.preferences.soundEffectsEnabled)
 
         vm.restoreDefaults()
         advanceUntilIdle()
+
         assertEquals(ThemeSelection.MIDNIGHT_MINT, vm.uiState.value.preferences.theme)
         assertEquals(false, vm.uiState.value.preferences.soundEffectsEnabled)
     }

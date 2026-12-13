@@ -113,7 +113,6 @@ class LumiViewModelTest {
         assertEquals(TorchStatus.Off, vm.uiState.value.torchStatus)
         assertNull(vm.uiState.value.autoOffRemainingSeconds)
     }
-        nowMs += 60_500L
         advanceTimeBy(61_000L)
         advanceUntilIdle()
 
